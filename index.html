@@ -1,0 +1,2478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>OPERATION: SAVE NEWPORT BEACH</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================
+       CSS DESIGN TOKENS & BASE RESET
+       ========================================================= */
+    :root {
+      --bg-obsidian: #0a0f14;
+      --bg-panel: #101822;
+      --bg-panel-elevated: #15202e;
+      --border-subtle: rgba(56, 189, 248, 0.2);
+      --border-strong: rgba(56, 189, 248, 0.45);
+      --cyan: #22d3ee;
+      --cyan-glow: rgba(34, 211, 238, 0.35);
+      --emerald: #10b981;
+      --emerald-glow: rgba(16, 185, 129, 0.4);
+      --amber: #f59e0b;
+      --amber-glow: rgba(245, 158, 11, 0.35);
+      --crimson: #ef4444;
+      --crimson-glow: rgba(239, 68, 68, 0.45);
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-obsidian);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+      line-height: 1.45;
+    }
+
+    /* Subtle CRT Scanline Overlay */
+    .crt-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.18) 50%
+      );
+      background-size: 100% 4px;
+      opacity: 0.45;
+      transition: opacity 1.5s ease;
+    }
+
+    .crt-overlay.hidden-finale {
+      opacity: 0;
+    }
+
+    /* =========================================================
+       MAIN SHELL & TOP TACTICAL HUD
+       ========================================================= */
+    .app-shell {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 12px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      z-index: 10;
+      transition: opacity 1.2s ease, transform 1.2s ease;
+    }
+
+    .app-shell.dissolve {
+      opacity: 0;
+      transform: scale(0.98);
+      pointer-events: none;
+    }
+
+    .hud-card {
+      background: linear-gradient(180deg, rgba(16, 24, 34, 0.96), rgba(10, 15, 20, 0.98));
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hud-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hud-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--crimson);
+      box-shadow: 0 0 10px var(--crimson);
+      animation: blinkPulse 1.1s infinite;
+    }
+
+    .pulse-dot.safe {
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+      animation: none;
+    }
+
+    @keyframes blinkPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.85); }
+    }
+
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timer-pill {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 4px 10px;
+      border-radius: 8px;
+      letter-spacing: 0.06em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .timer-pill.safe {
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .mute-btn {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+
+    .mute-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* Tactical Radar Canvas Container */
+    .radar-wrap {
+      position: relative;
+      width: 100%;
+      height: 112px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(34, 211, 238, 0.22);
+      background: #061018;
+    }
+
+    #radarCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .radar-badge {
+      position: absolute;
+      top: 7px;
+      left: 9px;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      color: rgba(34, 211, 238, 0.85);
+      background: rgba(6, 16, 24, 0.72);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(34, 211, 238, 0.2);
+      pointer-events: none;
+    }
+
+    /* 4-Stage Lock Progress Bar */
+    .locks-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .lock-chip {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 8px;
+      padding: 6px 4px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      transition: all 0.35s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .lock-chip.active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.1);
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.18);
+    }
+
+    .lock-chip.unlocked {
+      border-color: var(--emerald);
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.14);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.2);
+    }
+
+    /* =========================================================
+       PUZZLE STAGE CONTAINER
+       ========================================================= */
+    .stage-card {
+      background: linear-gradient(180deg, var(--bg-panel), #0c131c);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 18px 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .stage-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      color: var(--amber);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .stage-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: -0.01em;
+    }
+
+    .stage-desc {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .hint-btn {
+      flex-shrink: 0;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .hint-btn:hover {
+      background: rgba(245, 158, 11, 0.24);
+      box-shadow: 0 0 12px var(--amber-glow);
+    }
+
+    .hint-banner {
+      display: none;
+      background: rgba(245, 158, 11, 0.1);
+      border-left: 3px solid var(--amber);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      color: #fde68a;
+      font-family: var(--font-mono);
+    }
+
+    .hint-banner.visible {
+      display: block;
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stage-view {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stage-view.active {
+      display: flex;
+      animation: fadeSlideIn 0.35s ease;
+    }
+
+    /* Primary Tactical Action Button */
+    .btn-primary {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--cyan);
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(14, 116, 144, 0.45));
+      color: #ecfeff;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.22);
+      transition: all 0.22s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.42), rgba(14, 116, 144, 0.65));
+      box-shadow: 0 0 24px rgba(34, 211, 238, 0.42);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
+      border-color: rgba(148, 163, 184, 0.25);
+    }
+
+    .btn-primary.ready-emerald {
+      border-color: var(--emerald);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(5, 150, 105, 0.55));
+      box-shadow: 0 0 22px var(--emerald-glow);
+      color: #ecfdf5;
+    }
+
+    /* =========================================================
+       STAGE 1: SIGNAL INTERCEPT (OSCILLOSCOPE)
+       ========================================================= */
+    .scope-wrap {
+      position: relative;
+      width: 100%;
+      height: 165px;
+      background: #050c12;
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    #scopeCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .match-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+
+    .match-bar-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(148, 163, 184, 0.16);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .match-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--crimson), var(--amber), var(--emerald));
+      border-radius: 99px;
+      transition: width 0.1s linear;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .slider-label span:last-child {
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 99px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--cyan);
+      border: 2px solid #083344;
+      box-shadow: 0 0 12px var(--cyan-glow);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--cyan);
+      border: 2px solid #083344;
+      box-shadow: 0 0 12px var(--cyan-glow);
+      cursor: pointer;
+    }
+
+    /* =========================================================
+       STAGE 2: CIRCUIT OVERRIDE (4x4 CONDUIT PUZZLE)
+       ========================================================= */
+    .circuit-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .circuit-io-row {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .io-tag {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+    }
+
+    .io-tag.target {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: var(--emerald);
+      color: #6ee7b7;
+    }
+
+    .circuit-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 1 / 1;
+      background: #070d14;
+      padding: 10px;
+      border-radius: 14px;
+      border: 1px solid rgba(34, 211, 238, 0.25);
+    }
+
+    .circuit-tile {
+      position: relative;
+      background: #111c28;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .circuit-tile:hover:not(.damaged) {
+      border-color: rgba(34, 211, 238, 0.6);
+    }
+
+    .circuit-tile.powered {
+      border-color: var(--cyan);
+      background: rgba(34, 211, 238, 0.1);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.28);
+    }
+
+    .circuit-tile.damaged {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.5);
+      cursor: not-allowed;
+    }
+
+    .circuit-tile.hint-highlight {
+      border-color: var(--amber);
+      box-shadow: 0 0 16px var(--amber-glow);
+      animation: blinkPulse 0.9s infinite;
+    }
+
+    .pipe-svg {
+      width: 100%;
+      height: 100%;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* =========================================================
+       STAGE 3: LAUNCH CODE DECRYPTION (CODEBREAKER)
+       ========================================================= */
+    .code-current-display {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .code-slot {
+      width: 52px;
+      height: 54px;
+      border-radius: 10px;
+      background: #070d14;
+      border: 2px solid rgba(34, 211, 238, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .code-slot.filled {
+      border-color: var(--cyan);
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.22);
+    }
+
+    .code-history {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+      padding: 8px;
+      background: rgba(7, 13, 20, 0.75);
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    .history-empty {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      padding: 12px 0;
+    }
+
+    .history-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      background: rgba(16, 24, 34, 0.9);
+      border-radius: 8px;
+      font-family: var(--font-mono);
+    }
+
+    .history-digits {
+      display: flex;
+      gap: 8px;
+    }
+
+    .h-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .h-badge.exact {
+      background: rgba(16, 185, 129, 0.25);
+      border: 1px solid var(--emerald);
+      color: #6ee7b7;
+    }
+
+    .h-badge.misplaced {
+      background: rgba(245, 158, 11, 0.25);
+      border: 1px solid var(--amber);
+      color: #fde68a;
+    }
+
+    .h-badge.wrong {
+      background: rgba(51, 65, 85, 0.55);
+      border: 1px solid rgba(100, 116, 139, 0.4);
+      color: #94a3b8;
+    }
+
+    .legend-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .key-btn {
+      padding: 13px 6px;
+      border-radius: 10px;
+      background: #15202e;
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      color: #f8fafc;
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .key-btn:active {
+      transform: scale(0.95);
+    }
+
+    .key-btn:hover {
+      border-color: var(--cyan);
+      background: rgba(34, 211, 238, 0.15);
+    }
+
+    .key-btn.action-del {
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      font-size: 0.85rem;
+    }
+
+    .key-btn.action-submit {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      font-size: 0.85rem;
+    }
+
+    /* =========================================================
+       STAGE 4: FINAL WARHEAD DEFUSAL (WIRE CUTTING)
+       ========================================================= */
+    .manual-box {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.82rem;
+    }
+
+    .manual-title {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      color: var(--amber);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .manual-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      color: #cbd5e1;
+    }
+
+    .manual-list li strong {
+      color: #f8fafc;
+    }
+
+    .bomb-casing {
+      background: linear-gradient(180deg, #1b2430, #111720);
+      border: 2px solid #334155;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.65);
+      position: relative;
+    }
+
+    .bomb-casing.failsafe-flash {
+      animation: redFlash 0.55s ease;
+    }
+
+    @keyframes redFlash {
+      0%, 100% { border-color: #334155; box-shadow: inset 0 2px 12px rgba(0,0,0,0.65); }
+      40% { border-color: var(--crimson); box-shadow: 0 0 24px var(--crimson-glow), inset 0 0 24px rgba(239, 68, 68, 0.35); }
+    }
+
+    .bomb-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.25);
+    }
+
+    .serial-plate {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: #0a0f14;
+      color: #e2e8f0;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      letter-spacing: 0.1em;
+    }
+
+    .led-group {
+      display: flex;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+    }
+
+    .led-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+    }
+
+    .led-bulb {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+
+    .led-bulb.red {
+      background: var(--crimson);
+      box-shadow: 0 0 10px var(--crimson);
+    }
+
+    .led-bulb.green {
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+
+    .wires-rack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .wire-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(10, 15, 20, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .wire-row:hover:not(.cut) {
+      background: rgba(30, 41, 59, 0.7);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .wire-row.cut {
+      cursor: default;
+      opacity: 0.78;
+    }
+
+    .wire-label {
+      width: 56px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .wire-visual {
+      flex: 1;
+      height: 18px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .wire-half {
+      height: 8px;
+      width: 50%;
+      border-radius: 4px;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .wire-row.cut .wire-half.left {
+      transform: translateX(-10px) rotate(-6deg);
+    }
+
+    .wire-row.cut .wire-half.right {
+      transform: translateX(10px) rotate(6deg);
+    }
+
+    .wire-snip-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+    }
+
+    .wire-row.cut .wire-snip-tag {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+    }
+
+    /* Wire Colors */
+    .w-red { background: linear-gradient(180deg, #f87171, #dc2626); box-shadow: 0 0 8px rgba(239, 68, 68, 0.45); }
+    .w-blue { background: linear-gradient(180deg, #60a5fa, #2563eb); box-shadow: 0 0 8px rgba(59, 130, 246, 0.45); }
+    .w-gold { background: linear-gradient(180deg, #fcd34d, #d97706); box-shadow: 0 0 8px rgba(245, 158, 11, 0.45); }
+    .w-green { background: linear-gradient(180deg, #34d399, #059669); box-shadow: 0 0 8px rgba(16, 185, 129, 0.45); }
+
+    /* =========================================================
+       TOAST / STATUS NOTIFICATION
+       ========================================================= */
+    .toast-msg {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--cyan);
+      color: #f8fafc;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 10px 16px;
+      border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      z-index: 120;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-msg.error {
+      border-color: var(--crimson);
+      color: #fecaca;
+    }
+
+    .toast-msg.success {
+      border-color: var(--emerald);
+      color: #a7f3d0;
+    }
+
+    /* =========================================================
+       OPENING BRIEFING OVERLAY
+       ========================================================= */
+    .briefing-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at 50% 25%, #122130 0%, #070b10 75%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+
+    .briefing-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .briefing-card {
+      max-width: 480px;
+      width: 100%;
+      background: rgba(13, 21, 31, 0.95);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 18px;
+      padding: 26px 22px;
+      box-shadow: 0 0 45px rgba(239, 68, 68, 0.16), 0 18px 40px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      text-align: center;
+    }
+
+    .classified-stamp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 0 auto;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 5px 12px;
+      border-radius: 99px;
+    }
+
+    .briefing-title {
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: 0.04em;
+    }
+
+    .agent-dossier {
+      background: rgba(34, 211, 238, 0.07);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--cyan);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .briefing-text {
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+
+    /* =========================================================
+       FINALE OVERLAY (SUNSET & "I LOVE YOU" REVEAL)
+       ========================================================= */
+    .finale-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: linear-gradient(180deg, #161838 0%, #3b2654 32%, #8e3b5c 62%, #d96b62 84%, #f4a27e 100%);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 1.8s ease, visibility 1.8s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .finale-overlay.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    #finaleCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .finale-content {
+      position: relative;
+      z-index: 5;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .finale-line {
+      font-family: var(--font-sans);
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: rgba(255, 245, 240, 0.94);
+      text-shadow: 0 2px 14px rgba(20, 12, 36, 0.45);
+      min-height: 1.6em;
+    }
+
+    .finale-love {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(3rem, 11vw, 5.2rem);
+      font-weight: 600;
+      color: #fff7ed;
+      text-shadow: 0 0 32px rgba(255, 224, 195, 0.75), 0 4px 20px rgba(88, 28, 60, 0.45);
+      opacity: 0;
+      transform: scale(0.92) translateY(12px);
+      transition: opacity 1.6s ease, transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+      margin: 8px 0 12px;
+    }
+
+    .finale-love.reveal {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+
+    .play-again-btn {
+      margin-top: 18px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      color: #fff7ed;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 10px 22px;
+      border-radius: 99px;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 1s ease, background 0.25s ease, transform 0.2s ease;
+    }
+
+    .play-again-btn.show {
+      opacity: 1;
+    }
+
+    .play-again-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: translateY(-1px);
+    }
+
+    /* Celebration Beat Banner */
+    .neutralized-banner {
+      position: fixed;
+      inset: 0;
+      z-index: 130;
+      background: rgba(6, 16, 24, 0.82);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .neutralized-banner.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .neutralized-title {
+      font-family: var(--font-mono);
+      font-size: clamp(1.3rem, 5vw, 2rem);
+      font-weight: 700;
+      color: #6ee7b7;
+      letter-spacing: 0.1em;
+      text-shadow: 0 0 24px var(--emerald-glow);
+    }
+
+    .neutralized-sub {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      color: #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+  <!-- Subtle CRT Scanlines -->
+  <div class="crt-overlay" id="crtOverlay"></div>
+
+  <!-- =========================================================
+       OPENING SCREEN: MISSION BRIEFING
+       ========================================================= -->
+  <div class="briefing-overlay" id="briefingOverlay">
+    <div class="briefing-card">
+      <div class="classified-stamp">
+        <span class="pulse-dot"></span>
+        PRIORITY ALPHA // NORAD OVERRIDE
+      </div>
+      <h1 class="briefing-title">OPERATION: SAVE NEWPORT BEACH</h1>
+      <div class="agent-dossier">
+        <span>AGENT: <strong>DANI</strong></span>
+        <span>CALLSIGN: <strong>STARGAZER</strong></span>
+      </div>
+      <p class="briefing-text">
+        <strong>URGENT:</strong> A rogue warhead is locked onto <strong>Newport Beach, California</strong>.
+        Only your clearance can override the guidance system and abort the strike.
+        Bypass all 4 security locks before impact.
+      </p>
+      <button class="btn-primary" id="startMissionBtn">BEGIN DISARMAMENT</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MAIN TACTICAL INTERFACE
+       ========================================================= -->
+  <div class="app-shell" id="appShell">
+    <!-- Persistent Top HUD -->
+    <header class="hud-card">
+      <div class="hud-top-row">
+        <div class="hud-brand">
+          <span class="pulse-dot" id="hudStatusDot"></span>
+          <span id="hudStatusText">DEFCON 1 // TARGET: NEWPORT BEACH</span>
+        </div>
+        <div class="hud-controls">
+          <div class="timer-pill" id="timerPill">
+            <span>T-</span><span id="timerDisplay">12:00</span>
+          </div>
+          <button class="mute-btn" id="muteBtn" aria-label="Toggle Sound">
+            <span id="muteIcon">🔊</span>
+            <span id="muteLabel">SFX</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Tactical Radar Map -->
+      <div class="radar-wrap">
+        <canvas id="radarCanvas"></canvas>
+        <div class="radar-badge" id="radarBadge">SOCAL SECTOR // PACIFIC TRACKING</div>
+      </div>
+
+      <!-- 4-Stage Lock Progress Indicator -->
+      <div class="locks-bar">
+        <div class="lock-chip active" id="lockChip0">
+          <span>LOCK 01</span>
+          <strong id="lockState0">ACTIVE</strong>
+        </div>
+        <div class="lock-chip" id="lockChip1">
+          <span>LOCK 02</span>
+          <strong id="lockState1">LOCKED</strong>
+        </div>
+        <div class="lock-chip" id="lockChip2">
+          <span>LOCK 03</span>
+          <strong id="lockState2">LOCKED</strong>
+        </div>
+        <div class="lock-chip" id="lockChip3">
+          <span>LOCK 04</span>
+          <strong id="lockState3">LOCKED</strong>
+        </div>
+      </div>
+    </header>
+
+    <!-- Active Puzzle Stage Card -->
+    <main class="stage-card">
+      <!-- STAGE 1: SIGNAL INTERCEPT -->
+      <section class="stage-view active" id="stage1">
+        <div class="stage-header">
+          <div>
+            <div class="stage-kicker">LOCK 01 // TELEMETRY</div>
+            <h2 class="stage-title">Signal Intercept</h2>
+            <p class="stage-desc">Tune your cyan waveform to match the warhead's red guidance signal.</p>
+          </div>
+          <button class="hint-btn" id="hintBtn1">HINT</button>
+        </div>
+        <div class="hint-banner" id="hintBox1"></div>
+
+        <div class="scope-wrap">
+          <canvas id="scopeCanvas"></canvas>
+        </div>
+
+        <div class="match-row">
+          <span>SIGNAL MATCH</span>
+          <span id="matchPercentText" style="color: var(--cyan); font-weight: 700;">0%</span>
+        </div>
+        <div class="match-bar-track">
+          <div class="match-bar-fill" id="matchBarFill"></div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-item">
+            <div class="slider-label">
+              <span>FREQUENCY</span>
+              <span id="freqVal">2.0 Hz</span>
+            </div>
+            <input type="range" id="freqSlider" min="1.0" max="5.0" step="0.1" value="1.4" />
+          </div>
+          <div class="slider-item">
+            <div class="slider-label">
+              <span>AMPLITUDE</span>
+              <span id="ampVal">50%</span>
+            </div>
+            <input type="range" id="ampSlider" min="20" max="90" step="1" value="32" />
+          </div>
+          <div class="slider-item">
+            <div class="slider-label">
+              <span>PHASE SHIFT</span>
+              <span id="phaseVal">0°</span>
+            </div>
+            <input type="range" id="phaseSlider" min="0" max="360" step="5" value="20" />
+          </div>
+        </div>
+
+        <button class="btn-primary" id="lockFreqBtn" disabled>MATCH SIGNAL ≥ 94% TO LOCK</button>
+      </section>
+
+      <!-- STAGE 2: CIRCUIT OVERRIDE -->
+      <section class="stage-view" id="stage2">
+        <div class="stage-header">
+          <div>
+            <div class="stage-kicker">LOCK 02 // HARDWARE BYPASS</div>
+            <h2 class="stage-title">Circuit Override</h2>
+            <p class="stage-desc">Tap tiles to rotate conduits and route power from PWR (top-left) to LOCK (bottom-right).</p>
+          </div>
+          <button class="hint-btn" id="hintBtn2">HINT</button>
+        </div>
+        <div class="hint-banner" id="hintBox2"></div>
+
+        <div class="circuit-wrapper">
+          <div class="circuit-io-row">
+            <span class="io-tag">⚡ PWR IN (LEFT)</span>
+            <span class="io-tag target">LOCK OUT (RIGHT) 🔓</span>
+          </div>
+          <div class="circuit-grid" id="circuitGrid"></div>
+        </div>
+      </section>
+
+      <!-- STAGE 3: LAUNCH CODE DECRYPTION -->
+      <section class="stage-view" id="stage3">
+        <div class="stage-header">
+          <div>
+            <div class="stage-kicker">LOCK 03 // CRYPTOGRAPHY</div>
+            <h2 class="stage-title">Launch Code Decryption</h2>
+            <p class="stage-desc">Crack the 4-digit abort code (digits 1–6, no duplicates). Up to 8 attempts.</p>
+          </div>
+          <button class="hint-btn" id="hintBtn3">DECRYPT 1 DIGIT</button>
+        </div>
+        <div class="hint-banner" id="hintBox3"></div>
+
+        <div class="code-current-display" id="codeSlots">
+          <div class="code-slot"></div>
+          <div class="code-slot"></div>
+          <div class="code-slot"></div>
+          <div class="code-slot"></div>
+        </div>
+
+        <div class="legend-row">
+          <div class="legend-item"><span class="legend-dot" style="background: var(--emerald);"></span> Exact Spot</div>
+          <div class="legend-item"><span class="legend-dot" style="background: var(--amber);"></span> Wrong Spot</div>
+          <div class="legend-item"><span class="legend-dot" style="background: #475569;"></span> Not in Code</div>
+        </div>
+
+        <div class="code-history" id="codeHistory">
+          <div class="history-empty">AWAITING FIRST SEQUENCE... (8 ATTEMPTS LEFT)</div>
+        </div>
+
+        <div class="keypad" id="keypad">
+          <button class="key-btn" data-key="1">1</button>
+          <button class="key-btn" data-key="2">2</button>
+          <button class="key-btn" data-key="3">3</button>
+          <button class="key-btn action-del" data-key="DEL">⌫ DEL</button>
+          <button class="key-btn" data-key="4">4</button>
+          <button class="key-btn" data-key="5">5</button>
+          <button class="key-btn" data-key="6">6</button>
+          <button class="key-btn action-submit" data-key="SUBMIT">ENTER ↵</button>
+        </div>
+
+        <button class="btn-primary" id="rescanMatrixBtn" style="display: none;">RE-SCAN MATRIX (FREE RESET)</button>
+      </section>
+
+      <!-- STAGE 4: FINAL WARHEAD DEFUSAL -->
+      <section class="stage-view" id="stage4">
+        <div class="stage-header">
+          <div>
+            <div class="stage-kicker">LOCK 04 // FINAL OVERRIDE</div>
+            <h2 class="stage-title">Warhead Wire Defusal</h2>
+            <p class="stage-desc">Follow the Disarmament Manual carefully to sever the detonator sequence.</p>
+          </div>
+          <button class="hint-btn" id="hintBtn4">HINT</button>
+        </div>
+        <div class="hint-banner" id="hintBox4"></div>
+
+        <div class="manual-box">
+          <div class="manual-title">DISARMAMENT MANUAL // REV 4.2</div>
+          <ul class="manual-list">
+            <li><strong>STEP 1:</strong> Cut the wire matching the active <strong>AUX LED</strong> color first.</li>
+            <li><strong>STEP 2:</strong> If the Serial Number ends in an <strong>ODD</strong> digit, cut <strong>BLUE</strong> next; otherwise cut <strong>RED</strong>.</li>
+            <li><strong>STEP 3:</strong> Cut <strong>GOLD</strong> last to sever the primary detonator.</li>
+          </ul>
+        </div>
+
+        <div class="bomb-casing" id="bombCasing">
+          <div class="bomb-meta-row">
+            <div class="serial-plate">S/N: NB-4287</div>
+            <div class="led-group">
+              <div class="led-item"><span class="led-bulb red"></span> ARMED</div>
+              <div class="led-item"><span class="led-bulb green"></span> AUX: GREEN</div>
+            </div>
+          </div>
+
+          <div class="wires-rack" id="wiresRack">
+            <!-- Wires rendered dynamically -->
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Celebration Beat Overlay -->
+  <div class="neutralized-banner" id="neutralizedBanner">
+    <div class="neutralized-title">THREAT NEUTRALIZED</div>
+    <div class="neutralized-sub">NEWPORT BEACH, CA IS SAFE.</div>
+  </div>
+
+  <!-- =========================================================
+       FINALE OVERLAY: SUNSET & "I LOVE YOU"
+       ========================================================= -->
+  <div class="finale-overlay" id="finaleOverlay">
+    <canvas id="finaleCanvas"></canvas>
+    <div class="finale-content">
+      <div class="finale-line" id="finaleLine1"></div>
+      <div class="finale-line" id="finaleLine2"></div>
+      <div class="finale-love" id="finaleLove">I love you</div>
+      <button class="play-again-btn" id="playAgainBtn">Play Again</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-msg" id="toastMsg"></div>
+
+  <script>
+    /* =========================================================
+       SYNTHESIZED WEB AUDIO ENGINE (NO EXTERNAL FILES)
+       ========================================================= */
+    const SoundFX = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+      playTone(freq, duration = 0.1, type = 'sine', vol = 0.12, delay = 0) {
+        if (this.muted || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {}
+      },
+      click() { this.playTone(620, 0.045, 'triangle', 0.08); },
+      rotate() { this.playTone(440, 0.06, 'sine', 0.09); this.playTone(580, 0.05, 'sine', 0.06, 0.03); },
+      snip() { this.playTone(900, 0.04, 'sawtooth', 0.09); this.playTone(300, 0.08, 'square', 0.07, 0.03); },
+      error() { this.playTone(180, 0.18, 'sawtooth', 0.12); this.playTone(140, 0.22, 'sawtooth', 0.12, 0.14); },
+      lockUnlock() {
+        this.playTone(523.25, 0.14, 'triangle', 0.12, 0);
+        this.playTone(659.25, 0.14, 'triangle', 0.12, 0.1);
+        this.playTone(783.99, 0.28, 'triangle', 0.14, 0.2);
+      },
+      victoryChord() {
+        // Warm major 9th arpeggio
+        const notes = [261.63, 329.63, 392.00, 493.88, 587.33, 659.25];
+        notes.forEach((n, idx) => {
+          this.playTone(n, 1.4, 'sine', 0.09, idx * 0.12);
+        });
+      }
+    };
+
+    /* =========================================================
+       GLOBAL GAME STATE
+       ========================================================= */
+    const GameState = {
+      started: false,
+      currentStage: 1, // 1 to 4
+      timeLeft: 12 * 60, // 12:00
+      timerInterval: null,
+      safe: false,
+      missileProgress: 0.12, // 0 to 1
+      missileDetonated: false,
+      detonationParticles: []
+    };
+
+    /* =========================================================
+       TOAST HELPER (NEVER USES alert())
+       ========================================================= */
+    let toastTimer = null;
+    function showToast(msg, type = 'info') {
+      const el = document.getElementById('toastMsg');
+      el.textContent = msg;
+      el.className = 'toast-msg show ' + (type === 'error' ? 'error' : type === 'success' ? 'success' : '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    /* =========================================================
+       HUD: TIMER, LOCKS, AND MUTE
+       ========================================================= */
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+      clearInterval(GameState.timerInterval);
+      GameState.timerInterval = setInterval(() => {
+        if (GameState.safe) return;
+        GameState.timeLeft--;
+        if (GameState.timeLeft <= 0) {
+          // Gentle extension so Dani never loses progress
+          GameState.timeLeft = 180;
+          showToast('TIME EXTENDED — AUXILIARY THRUSTERS ENGAGED (+03:00)', 'success');
+          SoundFX.lockUnlock();
+        }
+        document.getElementById('timerDisplay').textContent = formatTime(GameState.timeLeft);
+      }, 1000);
+    }
+
+    function updateLockHUD() {
+      for (let i = 0; i < 4; i++) {
+        const chip = document.getElementById(`lockChip${i}`);
+        const stateEl = document.getElementById(`lockState${i}`);
+        chip.classList.remove('active', 'unlocked');
+        if (i + 1 < GameState.currentStage || GameState.safe) {
+          chip.classList.add('unlocked');
+          stateEl.textContent = 'BYPASSED';
+        } else if (i + 1 === GameState.currentStage) {
+          chip.classList.add('active');
+          stateEl.textContent = 'ACTIVE';
+        } else {
+          stateEl.textContent = 'LOCKED';
+        }
+      }
+    }
+
+    function advanceStage(nextStage) {
+      SoundFX.lockUnlock();
+      document.querySelectorAll('.stage-view').forEach(v => v.classList.remove('active'));
+      GameState.currentStage = nextStage;
+      updateLockHUD();
+      const nextEl = document.getElementById(`stage${nextStage}`);
+      if (nextEl) {
+        nextEl.classList.add('active');
+        showToast(`LOCK 0${nextStage - 1} BYPASSED! PROCEEDING TO LOCK 0${nextStage}`, 'success');
+      }
+    }
+
+    document.getElementById('muteBtn').addEventListener('click', () => {
+      SoundFX.muted = !SoundFX.muted;
+      document.getElementById('muteIcon').textContent = SoundFX.muted ? '🔇' : '🔊';
+      document.getElementById('muteLabel').textContent = SoundFX.muted ? 'MUTE' : 'SFX';
+    });
+
+    /* =========================================================
+       LIVE TACTICAL RADAR CANVAS (SOCAL COAST + MISSILE ARC)
+       ========================================================= */
+    const radarCanvas = document.getElementById('radarCanvas');
+    const rCtx = radarCanvas.getContext('2d');
+    let radarAngle = 0;
+
+    function resizeRadar() {
+      const rect = radarCanvas.parentElement.getBoundingClientRect();
+      radarCanvas.width = rect.width * window.devicePixelRatio;
+      radarCanvas.height = rect.height * window.devicePixelRatio;
+      rCtx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+    }
+
+    function drawRadar() {
+      const w = radarCanvas.width / window.devicePixelRatio;
+      const h = radarCanvas.height / window.devicePixelRatio;
+      rCtx.clearRect(0, 0, w, h);
+
+      // Grid lines
+      rCtx.strokeStyle = 'rgba(34, 211, 238, 0.1)';
+      rCtx.lineWidth = 1;
+      for (let x = 0; x < w; x += 28) {
+        rCtx.beginPath(); rCtx.moveTo(x, 0); rCtx.lineTo(x, h); rCtx.stroke();
+      }
+      for (let y = 0; y < h; y += 28) {
+        rCtx.beginPath(); rCtx.moveTo(0, y); rCtx.lineTo(w, y); rCtx.stroke();
+      }
+
+      // Stylized Southern California Coastline (right side)
+      rCtx.fillStyle = 'rgba(16, 185, 129, 0.12)';
+      rCtx.strokeStyle = 'rgba(34, 211, 238, 0.45)';
+      rCtx.lineWidth = 1.5;
+      rCtx.beginPath();
+      rCtx.moveTo(w * 0.62, 0);
+      rCtx.lineTo(w * 0.68, h * 0.25);
+      rCtx.lineTo(w * 0.74, h * 0.48);
+      rCtx.lineTo(w * 0.78, h * 0.65); // Newport Beach area
+      rCtx.lineTo(w * 0.84, h * 0.85);
+      rCtx.lineTo(w * 0.88, h);
+      rCtx.lineTo(w, h);
+      rCtx.lineTo(w, 0);
+      rCtx.closePath();
+      rCtx.fill();
+      rCtx.stroke();
+
+      // Newport Beach Target Marker
+      const targetX = w * 0.77;
+      const targetY = h * 0.60;
+
+      // Radar Sweep centered on Newport Beach
+      radarAngle = (radarAngle + 0.025) % (Math.PI * 2);
+      const sweepGrad = rCtx.createRadialGradient(targetX, targetY, 2, targetX, targetY, 95);
+      sweepGrad.addColorStop(0, GameState.safe ? 'rgba(16, 185, 129, 0.28)' : 'rgba(34, 211, 238, 0.22)');
+      sweepGrad.addColorStop(1, 'rgba(34, 211, 238, 0)');
+      rCtx.fillStyle = sweepGrad;
+      rCtx.beginPath();
+      rCtx.moveTo(targetX, targetY);
+      rCtx.arc(targetX, targetY, 95, radarAngle, radarAngle + 0.55);
+      rCtx.closePath();
+      rCtx.fill();
+
+      // Pulsing Target Ring
+      const pulse = (Math.sin(Date.now() * 0.006) + 1) * 0.5;
+      rCtx.strokeStyle = GameState.safe ? '#10b981' : '#ef4444';
+      rCtx.lineWidth = 1.5;
+      rCtx.beginPath();
+      rCtx.arc(targetX, targetY, 6 + pulse * 8, 0, Math.PI * 2);
+      rCtx.stroke();
+
+      rCtx.fillStyle = GameState.safe ? '#10b981' : '#ef4444';
+      rCtx.beginPath();
+      rCtx.arc(targetX, targetY, 3.5, 0, Math.PI * 2);
+      rCtx.fill();
+
+      // Target Label
+      rCtx.font = 'bold 10px "JetBrains Mono", monospace';
+      rCtx.fillStyle = GameState.safe ? '#6ee7b7' : '#fca5a5';
+      rCtx.fillText(GameState.safe ? 'NEWPORT BEACH, CA — SAFE' : 'NEWPORT BEACH, CA', targetX - 110, targetY + 24);
+
+      // Missile Arc over Pacific Ocean
+      const startX = w * 0.08;
+      const startY = h * 0.78;
+      const ctrlX = w * 0.42;
+      const ctrlY = h * 0.08;
+
+      if (!GameState.missileDetonated) {
+        // Dashed trajectory
+        rCtx.setLineDash([4, 4]);
+        rCtx.strokeStyle = 'rgba(239, 68, 68, 0.45)';
+        rCtx.lineWidth = 1.5;
+        rCtx.beginPath();
+        rCtx.moveTo(startX, startY);
+        rCtx.quadraticCurveTo(ctrlX, ctrlY, targetX, targetY);
+        rCtx.stroke();
+        rCtx.setLineDash([]);
+
+        // Slowly advance missile based on stage/time (never actually hits)
+        if (GameState.started && !GameState.safe) {
+          GameState.missileProgress = Math.min(0.82, GameState.missileProgress + 0.00018);
+        }
+
+        const t = GameState.missileProgress;
+        const mx = (1 - t) * (1 - t) * startX + 2 * (1 - t) * t * ctrlX + t * t * targetX;
+        const my = (1 - t) * (1 - t) * startY + 2 * (1 - t) * t * ctrlY + t * t * targetY;
+
+        // Missile glow dot
+        rCtx.fillStyle = '#f59e0b';
+        rCtx.beginPath();
+        rCtx.arc(mx, my, 4.5, 0, Math.PI * 2);
+        rCtx.fill();
+        rCtx.strokeStyle = '#ef4444';
+        rCtx.lineWidth = 1.5;
+        rCtx.beginPath();
+        rCtx.arc(mx, my, 8, 0, Math.PI * 2);
+        rCtx.stroke();
+      } else {
+        // Golden intercept sparks over Pacific
+        GameState.detonationParticles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha *= 0.96;
+          rCtx.fillStyle = `rgba(253, 224, 71, ${p.alpha})`;
+          rCtx.beginPath();
+          rCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          rCtx.fill();
+        });
+      }
+
+      requestAnimationFrame(drawRadar);
+    }
+
+    function triggerRadarIntercept() {
+      const w = radarCanvas.width / window.devicePixelRatio;
+      const h = radarCanvas.height / window.devicePixelRatio;
+      const startX = w * 0.08, startY = h * 0.78;
+      const ctrlX = w * 0.42, ctrlY = h * 0.08;
+      const targetX = w * 0.77, targetY = h * 0.60;
+      const t = GameState.missileProgress;
+      const mx = (1 - t) * (1 - t) * startX + 2 * (1 - t) * t * ctrlX + t * t * targetX;
+      const my = (1 - t) * (1 - t) * startY + 2 * (1 - t) * t * ctrlY + t * t * targetY;
+
+      GameState.missileDetonated = true;
+      GameState.detonationParticles = [];
+      for (let i = 0; i < 36; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 0.6 + Math.random() * 2.4;
+        GameState.detonationParticles.push({
+          x: mx, y: my,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          r: 1.5 + Math.random() * 2.5,
+          alpha: 1
+        });
+      }
+    }
+
+    /* =========================================================
+       STAGE 1: SIGNAL INTERCEPT (OSCILLOSCOPE)
+       ========================================================= */
+    const scopeCanvas = document.getElementById('scopeCanvas');
+    const sCtx = scopeCanvas.getContext('2d');
+    const Stage1 = {
+      targetFreq: 3.2,
+      targetAmp: 68,
+      targetPhase: 145,
+      matched: false,
+      animOffset: 0
+    };
+
+    function resizeScope() {
+      const rect = scopeCanvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      scopeCanvas.width = rect.width * window.devicePixelRatio;
+      scopeCanvas.height = rect.height * window.devicePixelRatio;
+      sCtx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+    }
+
+    function computeWaveMatch() {
+      const f = parseFloat(document.getElementById('freqSlider').value);
+      const a = parseFloat(document.getElementById('ampSlider').value);
+      const p = parseFloat(document.getElementById('phaseSlider').value);
+
+      document.getElementById('freqVal').textContent = `${f.toFixed(1)} Hz`;
+      document.getElementById('ampVal').textContent = `${Math.round(a)}%`;
+      document.getElementById('phaseVal').textContent = `${Math.round(p)}°`;
+
+      const fErr = Math.abs(f - Stage1.targetFreq) / 4.0;
+      const aErr = Math.abs(a - Stage1.targetAmp) / 70.0;
+      // Circular phase difference
+      let pDiff = Math.abs(p - Stage1.targetPhase) % 360;
+      if (pDiff > 180) pDiff = 360 - pDiff;
+      const pErr = pDiff / 180.0;
+
+      const score = Math.max(0, Math.min(100, Math.round((1 - (fErr * 0.45 + aErr * 0.3 + pErr * 0.25)) * 100)));
+      document.getElementById('matchPercentText').textContent = `${score}%`;
+      document.getElementById('matchBarFill').style.width = `${score}%`;
+
+      const btn = document.getElementById('lockFreqBtn');
+      if (score >= 94) {
+        Stage1.matched = true;
+        btn.disabled = false;
+        btn.classList.add('ready-emerald');
+        btn.textContent = 'SIGNAL LOCKED — TAP TO BYPASS LOCK 01';
+      } else {
+        Stage1.matched = false;
+        btn.disabled = true;
+        btn.classList.remove('ready-emerald');
+        btn.textContent = 'MATCH SIGNAL ≥ 94% TO LOCK';
+      }
+      return { f, a, p, score };
+    }
+
+    function drawScope() {
+      if (GameState.currentStage === 1) {
+        const w = scopeCanvas.width / window.devicePixelRatio;
+        const h = scopeCanvas.height / window.devicePixelRatio;
+        if (w > 0 && h > 0) {
+          sCtx.clearRect(0, 0, w, h);
+
+          // Center axis
+          sCtx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+          sCtx.lineWidth = 1;
+          sCtx.beginPath();
+          sCtx.moveTo(0, h / 2);
+          sCtx.lineTo(w, h / 2);
+          sCtx.stroke();
+
+          Stage1.animOffset += 0.04;
+          const { f, a, p } = computeWaveMatch();
+
+          // Target dashed red waveform
+          sCtx.save();
+          sCtx.setLineDash([6, 5]);
+          sCtx.strokeStyle = 'rgba(239, 68, 68, 0.85)';
+          sCtx.lineWidth = 2.2;
+          sCtx.beginPath();
+          for (let x = 0; x <= w; x += 3) {
+            const rad = (x / w) * Math.PI * 2 * Stage1.targetFreq + (Stage1.targetPhase * Math.PI / 180) + Stage1.animOffset;
+            const y = h / 2 - Math.sin(rad) * (h * 0.42 * (Stage1.targetAmp / 100));
+            if (x === 0) sCtx.moveTo(x, y); else sCtx.lineTo(x, y);
+          }
+          sCtx.stroke();
+          sCtx.restore();
+
+          // Player solid cyan (or emerald when matched) waveform
+          sCtx.strokeStyle = Stage1.matched ? '#10b981' : '#22d3ee';
+          sCtx.lineWidth = 2.6;
+          sCtx.shadowColor = Stage1.matched ? '#10b981' : '#22d3ee';
+          sCtx.shadowBlur = 10;
+          sCtx.beginPath();
+          for (let x = 0; x <= w; x += 3) {
+            const rad = (x / w) * Math.PI * 2 * f + (p * Math.PI / 180) + Stage1.animOffset;
+            const y = h / 2 - Math.sin(rad) * (h * 0.42 * (a / 100));
+            if (x === 0) sCtx.moveTo(x, y); else sCtx.lineTo(x, y);
+          }
+          sCtx.stroke();
+          sCtx.shadowBlur = 0;
+        }
+      }
+      requestAnimationFrame(drawScope);
+    }
+
+    ['freqSlider', 'ampSlider', 'phaseSlider'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        computeWaveMatch();
+      });
+    });
+
+    document.getElementById('lockFreqBtn').addEventListener('click', () => {
+      if (Stage1.matched) {
+        advanceStage(2);
+      }
+    });
+
+    document.getElementById('hintBtn1').addEventListener('click', () => {
+      SoundFX.click();
+      const box = document.getElementById('hintBox1');
+      box.textContent = `INTEL: Target Frequency is ~${Stage1.targetFreq.toFixed(1)} Hz, Amplitude ~${Stage1.targetAmp}%, Phase ~${Stage1.targetPhase}°.`;
+      box.classList.add('visible');
+    });
+
+    /* =========================================================
+       STAGE 2: CIRCUIT OVERRIDE (GUARANTEED SOLVABLE 4x4 GRID)
+       ========================================================= */
+    // Port bitmask: N=1 (0), E=2 (1), S=4 (2), W=8 (3)
+    const PIPE_SHAPES = {
+      straight: [0, 2],      // N, S at rot=0
+      elbow: [0, 1],         // N, E at rot=0
+      tee: [0, 1, 3]         // N, E, W at rot=0
+    };
+
+    // Guaranteed solved blueprint for 4x4 grid:
+    // Path: (0,0)[E,W] -> (0,1)[E,W] -> (0,2)[W,S] -> (1,2)[N,E] -> (1,3)[W,S] -> (2,3)[N,S] -> (3,3)[N,E]
+    // Damaged obstacles at (1,1) and (2,1)
+    const CIRCUIT_BLUEPRINT = [
+      // Row 0
+      { type: 'straight', solvedRot: 1, onPath: true },  // (0,0) E-W
+      { type: 'straight', solvedRot: 1, onPath: true },  // (0,1) E-W
+      { type: 'elbow',    solvedRot: 2, onPath: true },  // (0,2) S-W
+      { type: 'elbow',    solvedRot: 3, onPath: false },
+      // Row 1
+      { type: 'tee',      solvedRot: 0, onPath: false },
+      { type: 'damaged',  solvedRot: 0, onPath: false }, // (1,1) DAMAGED
+      { type: 'elbow',    solvedRot: 0, onPath: true },  // (1,2) N-E
+      { type: 'elbow',    solvedRot: 2, onPath: true },  // (1,3) S-W
+      // Row 2
+      { type: 'straight', solvedRot: 0, onPath: false },
+      { type: 'damaged',  solvedRot: 0, onPath: false }, // (2,1) DAMAGED
+      { type: 'tee',      solvedRot: 1, onPath: false },
+      { type: 'straight', solvedRot: 0, onPath: true },  // (2,3) N-S
+      // Row 3
+      { type: 'elbow',    solvedRot: 1, onPath: false },
+      { type: 'straight', solvedRot: 1, onPath: false },
+      { type: 'tee',      solvedRot: 2, onPath: false },
+      { type: 'elbow',    solvedRot: 0, onPath: true }   // (3,3) N-E (exits Right)
+    ];
+
+    let circuitTiles = [];
+
+    function getOpenDirs(type, rot) {
+      if (type === 'damaged') return [];
+      const base = PIPE_SHAPES[type];
+      return base.map(d => (d + rot) % 4);
+    }
+
+    function createPipeSVG(type) {
+      if (type === 'damaged') {
+        return `<svg class="pipe-svg" viewBox="0 0 100 100">
+          <line x1="26" y1="26" x2="74" y2="74" stroke="#ef4444" stroke-width="8" stroke-linecap="round"/>
+          <line x1="74" y1="26" x2="26" y2="74" stroke="#ef4444" stroke-width="8" stroke-linecap="round"/>
+        </svg>`;
+      }
+      let paths = '';
+      if (type === 'straight') {
+        paths = `<line x1="50" y1="0" x2="50" y2="100" stroke="currentColor" stroke-width="18" stroke-linecap="butt"/>`;
+      } else if (type === 'elbow') {
+        paths = `<path d="M 50 0 L 50 50 L 100 50" fill="none" stroke="currentColor" stroke-width="18" stroke-linejoin="round"/>`;
+      } else if (type === 'tee') {
+        paths = `<path d="M 0 50 L 100 50 M 50 0 L 50 50" fill="none" stroke="currentColor" stroke-width="18" stroke-linejoin="round"/>`;
+      }
+      return `<svg class="pipe-svg" viewBox="0 0 100 100">${paths}<circle cx="50" cy="50" r="11" fill="#0b131d" stroke="currentColor" stroke-width="4"/></svg>`;
+    }
+
+    function initCircuit() {
+      const grid = document.getElementById('circuitGrid');
+      grid.innerHTML = '';
+      circuitTiles = CIRCUIT_BLUEPRINT.map((bp, idx) => {
+        // Scramble rotations so path is never already solved
+        let rot = bp.type === 'damaged' ? 0 : (bp.solvedRot + 1 + (idx % 2)) % 4;
+        return { ...bp, idx, rot, visualDeg: rot * 90 };
+      });
+
+      circuitTiles.forEach((tile, idx) => {
+        const el = document.createElement('div');
+        el.className = 'circuit-tile' + (tile.type === 'damaged' ? ' damaged' : '');
+        el.id = `ctile-${idx}`;
+        el.innerHTML = createPipeSVG(tile.type);
+        const svg = el.querySelector('.pipe-svg');
+        if (tile.type !== 'damaged') {
+          svg.style.color = '#475569';
+          svg.style.transform = `rotate(${tile.visualDeg}deg)`;
+          el.addEventListener('click', () => rotateTile(idx));
+        }
+        grid.appendChild(el);
+      });
+
+      evaluateCircuit();
+    }
+
+    function rotateTile(idx) {
+      const tile = circuitTiles[idx];
+      if (tile.type === 'damaged' || GameState.currentStage !== 2) return;
+      SoundFX.rotate();
+      tile.rot = (tile.rot + 1) % 4;
+      tile.visualDeg += 90;
+      const el = document.getElementById(`ctile-${idx}`);
+      el.classList.remove('hint-highlight');
+      el.querySelector('.pipe-svg').style.transform = `rotate(${tile.visualDeg}deg)`;
+      evaluateCircuit();
+    }
+
+    function evaluateCircuit() {
+      const powered = new Set();
+      const queue = [];
+
+      // Entry at (0,0) requires West (dir 3) to be open
+      const startDirs = getOpenDirs(circuitTiles[0].type, circuitTiles[0].rot);
+      if (startDirs.includes(3)) {
+        powered.add(0);
+        queue.push(0);
+      }
+
+      const dr = [-1, 0, 1, 0];
+      const dc = [0, 1, 0, -1];
+      const opp = [2, 3, 0, 1];
+
+      while (queue.length > 0) {
+        const curr = queue.shift();
+        const r = Math.floor(curr / 4);
+        const c = curr % 4;
+        const dirs = getOpenDirs(circuitTiles[curr].type, circuitTiles[curr].rot);
+
+        for (const d of dirs) {
+          const nr = r + dr[d];
+          const nc = c + dc[d];
+          if (nr < 0 || nr >= 4 || nc < 0 || nc >= 4) continue;
+          const nIdx = nr * 4 + nc;
+          if (powered.has(nIdx)) continue;
+          const nDirs = getOpenDirs(circuitTiles[nIdx].type, circuitTiles[nIdx].rot);
+          if (nDirs.includes(opp[d])) {
+            powered.add(nIdx);
+            queue.push(nIdx);
+          }
+        }
+      }
+
+      // Update visuals
+      circuitTiles.forEach((tile, idx) => {
+        if (tile.type === 'damaged') return;
+        const el = document.getElementById(`ctile-${idx}`);
+        const svg = el.querySelector('.pipe-svg');
+        if (powered.has(idx)) {
+          el.classList.add('powered');
+          svg.style.color = '#22d3ee';
+        } else {
+          el.classList.remove('powered');
+          svg.style.color = '#475569';
+        }
+      });
+
+      // Win condition: (3,3) [idx 15] is powered AND has East (dir 1) open
+      if (powered.has(15) && getOpenDirs(circuitTiles[15].type, circuitTiles[15].rot).includes(1)) {
+        setTimeout(() => {
+          if (GameState.currentStage === 2) advanceStage(3);
+        }, 380);
+      }
+    }
+
+    document.getElementById('hintBtn2').addEventListener('click', () => {
+      SoundFX.click();
+      // Find first path tile not in its solved orientation
+      const wrongTile = circuitTiles.find(t => {
+        if (!t.onPath) return false;
+        if (t.type === 'straight') return (t.rot % 2) !== (t.solvedRot % 2);
+        return t.rot !== t.solvedRot;
+      });
+      const box = document.getElementById('hintBox2');
+      if (wrongTile) {
+        document.querySelectorAll('.circuit-tile').forEach(el => el.classList.remove('hint-highlight'));
+        document.getElementById(`ctile-${wrongTile.idx}`).classList.add('hint-highlight');
+        box.textContent = `INTEL: The highlighted conduit tile needs to be rotated to complete the power path.`;
+      } else {
+        box.textContent = `INTEL: Power is nearly connected — check the final conduit!`;
+      }
+      box.classList.add('visible');
+    });
+
+    /* =========================================================
+       STAGE 3: LAUNCH CODE DECRYPTION (CODEBREAKER)
+       ========================================================= */
+    const Stage3 = {
+      secret: [],
+      guess: [],
+      attemptsLeft: 8,
+      revealedIndices: new Set()
+    };
+
+    function initCodebreaker() {
+      const pool = [1, 2, 3, 4, 5, 6];
+      Stage3.secret = [];
+      for (let i = 0; i < 4; i++) {
+        const pick = Math.floor(Math.random() * pool.length);
+        Stage3.secret.push(pool.splice(pick, 1)[0]);
+      }
+      Stage3.guess = [];
+      Stage3.attemptsLeft = 8;
+      Stage3.revealedIndices.clear();
+      document.getElementById('codeHistory').innerHTML = `<div class="history-empty">AWAITING FIRST SEQUENCE... (8 ATTEMPTS LEFT)</div>`;
+      document.getElementById('rescanMatrixBtn').style.display = 'none';
+      document.getElementById('hintBox3').classList.remove('visible');
+      renderCodeSlots();
+    }
+
+    function renderCodeSlots() {
+      const slots = document.querySelectorAll('#codeSlots .code-slot');
+      slots.forEach((slot, i) => {
+        if (Stage3.guess[i] !== undefined) {
+          slot.textContent = Stage3.guess[i];
+          slot.classList.add('filled');
+        } else {
+          slot.textContent = '';
+          slot.classList.remove('filled');
+        }
+      });
+    }
+
+    document.getElementById('keypad').addEventListener('click', (e) => {
+      const btn = e.target.closest('.key-btn');
+      if (!btn || GameState.currentStage !== 3 || Stage3.attemptsLeft <= 0) return;
+      const key = btn.dataset.key;
+
+      if (key === 'DEL') {
+        SoundFX.click();
+        Stage3.guess.pop();
+        renderCodeSlots();
+      } else if (key === 'SUBMIT') {
+        if (Stage3.guess.length < 4) {
+          SoundFX.error();
+          showToast('ENTER ALL 4 DIGITS FIRST', 'error');
+          return;
+        }
+        submitCodeGuess();
+      } else {
+        const digit = parseInt(key, 10);
+        if (Stage3.guess.includes(digit)) {
+          SoundFX.error();
+          showToast('NO DUPLICATE DIGITS IN CODE', 'error');
+          return;
+        }
+        if (Stage3.guess.length < 4) {
+          SoundFX.click();
+          Stage3.guess.push(digit);
+          renderCodeSlots();
+        }
+      }
+    });
+
+    function submitCodeGuess() {
+      const historyEl = document.getElementById('codeHistory');
+      if (historyEl.querySelector('.history-empty')) historyEl.innerHTML = '';
+
+      let exactCount = 0;
+      const row = document.createElement('div');
+      row.className = 'history-row';
+
+      const digitsWrap = document.createElement('div');
+      digitsWrap.className = 'history-digits';
+
+      Stage3.guess.forEach((d, idx) => {
+        const badge = document.createElement('div');
+        badge.className = 'h-badge ';
+        badge.textContent = d;
+        if (d === Stage3.secret[idx]) {
+          badge.classList.add('exact');
+          exactCount++;
+        } else if (Stage3.secret.includes(d)) {
+          badge.classList.add('misplaced');
+        } else {
+          badge.classList.add('wrong');
+        }
+        digitsWrap.appendChild(badge);
+      });
+
+      Stage3.attemptsLeft--;
+      const meta = document.createElement('span');
+      meta.style.fontSize = '0.72rem';
+      meta.style.color = 'var(--text-muted)';
+      meta.textContent = `${Stage3.attemptsLeft} LEFT`;
+
+      row.appendChild(digitsWrap);
+      row.appendChild(meta);
+      historyEl.prepend(row);
+
+      Stage3.guess = [];
+      renderCodeSlots();
+
+      if (exactCount === 4) {
+        setTimeout(() => advanceStage(4), 350);
+      } else if (Stage3.attemptsLeft <= 0) {
+        SoundFX.error();
+        showToast('MATRIX LOCKED — TAP RE-SCAN MATRIX FOR A FRESH TRY', 'error');
+        document.getElementById('rescanMatrixBtn').style.display = 'block';
+      } else {
+        SoundFX.click();
+      }
+    }
+
+    document.getElementById('rescanMatrixBtn').addEventListener('click', () => {
+      SoundFX.rotate();
+      initCodebreaker();
+      showToast('MATRIX RE-SCANNED — 8 NEW ATTEMPTS', 'success');
+    });
+
+    document.getElementById('hintBtn3').addEventListener('click', () => {
+      SoundFX.click();
+      const unrevealed = [0, 1, 2, 3].filter(i => !Stage3.revealedIndices.has(i));
+      const box = document.getElementById('hintBox3');
+      if (unrevealed.length > 0) {
+        const pick = unrevealed[0];
+        Stage3.revealedIndices.add(pick);
+        const revealedStr = [0, 1, 2, 3]
+          .map(i => Stage3.revealedIndices.has(i) ? Stage3.secret[i] : '•')
+          .join(' ');
+        box.textContent = `DECRYPTED PARTIAL CODE: [ ${revealedStr} ]`;
+      } else {
+        box.textContent = `FULL CODE DECRYPTED: [ ${Stage3.secret.join(' ')} ]`;
+      }
+      box.classList.add('visible');
+    });
+
+    /* =========================================================
+       STAGE 4: FINAL WARHEAD DEFUSAL (WIRE CUTTING)
+       ========================================================= */
+    // Rules:
+    // 1. AUX LED is GREEN -> Cut GREEN first
+    // 2. Serial NB-4287 ends in 7 (ODD) -> Cut BLUE next
+    // 3. Cut GOLD last
+    const WIRE_SEQUENCE = ['GREEN', 'BLUE', 'GOLD'];
+    const WIRES_CONFIG = [
+      { id: 'RED',   label: 'RED',   css: 'w-red',   textCol: '#f87171' },
+      { id: 'BLUE',  label: 'BLUE',  css: 'w-blue',  textCol: '#60a5fa' },
+      { id: 'GOLD',  label: 'GOLD',  css: 'w-gold',  textCol: '#fcd34d' },
+      { id: 'GREEN', label: 'GREEN', css: 'w-green', textCol: '#34d399' }
+    ];
+
+    let cutWires = [];
+
+    function renderWires() {
+      const rack = document.getElementById('wiresRack');
+      rack.innerHTML = '';
+      WIRES_CONFIG.forEach(w => {
+        const isCut = cutWires.includes(w.id);
+        const row = document.createElement('div');
+        row.className = 'wire-row' + (isCut ? ' cut' : '');
+        row.innerHTML = `
+          <div class="wire-label" style="color: ${w.textCol}">${w.label}</div>
+          <div class="wire-visual">
+            <div class="wire-half left ${w.css}"></div>
+            <div class="wire-half right ${w.css}"></div>
+          </div>
+          <div class="wire-snip-tag">${isCut ? 'SEVERED' : '✂ CUT'}</div>
+        `;
+        if (!isCut) {
+          row.addEventListener('click', () => handleWireCut(w.id));
+        }
+        rack.appendChild(row);
+      });
+    }
+
+    function handleWireCut(wireId) {
+      if (GameState.currentStage !== 4 || GameState.safe) return;
+      const expected = WIRE_SEQUENCE[cutWires.length];
+
+      if (wireId === expected) {
+        SoundFX.snip();
+        cutWires.push(wireId);
+        renderWires();
+
+        if (cutWires.length === WIRE_SEQUENCE.length) {
+          triggerVictoryFinale();
+        } else {
+          showToast(`${wireId} WIRE SEVERED — PROCEED TO STEP ${cutWires.length + 1}`, 'success');
+        }
+      } else {
+        // Harmless failsafe reset
+        SoundFX.error();
+        const casing = document.getElementById('bombCasing');
+        casing.classList.remove('failsafe-flash');
+        void casing.offsetWidth;
+        casing.classList.add('failsafe-flash');
+        showToast('FAILSAFE TRIPPED — CIRCUIT RESET. CHECK THE MANUAL!', 'error');
+        cutWires = [];
+        renderWires();
+      }
+    }
+
+    document.getElementById('hintBtn4').addEventListener('click', () => {
+      SoundFX.click();
+      const nextWire = WIRE_SEQUENCE[cutWires.length] || 'GOLD';
+      const box = document.getElementById('hintBox4');
+      box.textContent = `INTEL: Step ${cutWires.length + 1} requires cutting the ${nextWire} wire next.`;
+      box.classList.add('visible');
+    });
+
+    /* =========================================================
+       FINALE SEQUENCE & SUNSET / "I LOVE YOU" REVEAL
+       ========================================================= */
+    function triggerVictoryFinale() {
+      GameState.safe = true;
+      clearInterval(GameState.timerInterval);
+      updateLockHUD();
+      SoundFX.victoryChord();
+
+      // Update HUD to SAFE
+      document.getElementById('hudStatusDot').classList.add('safe');
+      document.getElementById('hudStatusText').textContent = 'ALL CLEAR // NEWPORT BEACH SAFE';
+      document.getElementById('timerPill').classList.add('safe');
+      document.getElementById('radarBadge').textContent = 'WARHEAD NEUTRALIZED // PACIFIC';
+      triggerRadarIntercept();
+
+      // Show brief 1.8s celebration beat
+      const banner = document.getElementById('neutralizedBanner');
+      banner.classList.add('show');
+
+      setTimeout(() => {
+        banner.classList.remove('show');
+        document.getElementById('appShell').classList.add('dissolve');
+        document.getElementById('crtOverlay').classList.add('hidden-finale');
+
+        const finale = document.getElementById('finaleOverlay');
+        finale.classList.add('active');
+        startFinaleCanvas();
+        runRomanticTypewriter();
+      }, 1800);
+    }
+
+    function typeText(el, text, speed = 48, onDone) {
+      el.textContent = '';
+      let i = 0;
+      const iv = setInterval(() => {
+        el.textContent += text[i];
+        i++;
+        if (i >= text.length) {
+          clearInterval(iv);
+          if (onDone) onDone();
+        }
+      }, speed);
+    }
+
+    function runRomanticTypewriter() {
+      const l1 = document.getElementById('finaleLine1');
+      const l2 = document.getElementById('finaleLine2');
+      const love = document.getElementById('finaleLove');
+      const again = document.getElementById('playAgainBtn');
+
+      l1.textContent = '';
+      l2.textContent = '';
+      love.classList.remove('reveal');
+      again.classList.remove('show');
+
+      setTimeout(() => {
+        typeText(l1, 'Mission Accomplished, Dani.', 52, () => {
+          setTimeout(() => {
+            typeText(l2, "Newport Beach is safe — and you're my hero.", 46, () => {
+              setTimeout(() => {
+                love.classList.add('reveal');
+                SoundFX.victoryChord();
+                setTimeout(() => {
+                  again.classList.add('show');
+                }, 1400);
+              }, 500);
+            });
+          }, 420);
+        });
+      }, 700);
+    }
+
+    /* Finale Sunset Particles & Subtle Fireworks */
+    let finaleAnimId = null;
+    function startFinaleCanvas() {
+      const canvas = document.getElementById('finaleCanvas');
+      const ctx = canvas.getContext('2d');
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      // Stars & drifting golden petals/sparks
+      const stars = Array.from({ length: 55 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height * 0.55,
+        r: 0.8 + Math.random() * 1.6,
+        twinkle: Math.random() * Math.PI * 2
+      }));
+
+      const petals = Array.from({ length: 28 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 1.8 + Math.random() * 2.8,
+        vy: -0.35 - Math.random() * 0.55,
+        vx: (Math.random() - 0.5) * 0.4,
+        alpha: 0.35 + Math.random() * 0.5
+      }));
+
+      let fireworks = [];
+      function spawnFirework() {
+        const fx = canvas.width * (0.2 + Math.random() * 0.6);
+        const fy = canvas.height * (0.15 + Math.random() * 0.32);
+        const colors = ['#fde68a', '#fbcfe8', '#fed7aa', '#fff7ed'];
+        const col = colors[Math.floor(Math.random() * colors.length)];
+        for (let i = 0; i < 22; i++) {
+          const ang = (Math.PI * 2 * i) / 22 + Math.random() * 0.2;
+          const spd = 0.8 + Math.random() * 1.9;
+          fireworks.push({
+            x: fx, y: fy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            alpha: 0.9,
+            col
+          });
+        }
+      }
+
+      let frame = 0;
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        frame++;
+        if (frame % 115 === 30) spawnFirework();
+
+        // Twinkling stars
+        stars.forEach(s => {
+          s.twinkle += 0.03;
+          const a = 0.3 + (Math.sin(s.twinkle) + 1) * 0.35;
+          ctx.fillStyle = `rgba(255, 250, 240, ${a})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Drifting warm light particles
+        petals.forEach(p => {
+          p.y += p.vy;
+          p.x += p.vx;
+          if (p.y < -10) { p.y = canvas.height + 10; p.x = Math.random() * canvas.width; }
+          ctx.fillStyle = `rgba(255, 232, 205, ${p.alpha})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Fireworks
+        fireworks.forEach(f => {
+          f.x += f.vx;
+          f.y += f.vy;
+          f.vy += 0.015;
+          f.alpha *= 0.97;
+          ctx.fillStyle = f.col;
+          ctx.globalAlpha = Math.max(0, f.alpha);
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, 2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+        fireworks = fireworks.filter(f => f.alpha > 0.05);
+
+        finaleAnimId = requestAnimationFrame(loop);
+      }
+      cancelAnimationFrame(finaleAnimId);
+      loop();
+    }
+
+    /* =========================================================
+       START MISSION & PLAY AGAIN
+       ========================================================= */
+    document.getElementById('startMissionBtn').addEventListener('click', () => {
+      SoundFX.init();
+      SoundFX.lockUnlock();
+      GameState.started = true;
+      document.getElementById('briefingOverlay').classList.add('hidden');
+      startTimer();
+      resizeRadar();
+      resizeScope();
+    });
+
+    document.getElementById('playAgainBtn').addEventListener('click', () => {
+      cancelAnimationFrame(finaleAnimId);
+      GameState.safe = false;
+      GameState.currentStage = 1;
+      GameState.timeLeft = 12 * 60;
+      GameState.missileProgress = 0.12;
+      GameState.missileDetonated = false;
+      cutWires = [];
+
+      document.getElementById('finaleOverlay').classList.remove('active');
+      document.getElementById('appShell').classList.remove('dissolve');
+      document.getElementById('crtOverlay').classList.remove('hidden-finale');
+      document.getElementById('hudStatusDot').classList.remove('safe');
+      document.getElementById('hudStatusText').textContent = 'DEFCON 1 // TARGET: NEWPORT BEACH';
+      document.getElementById('timerPill').classList.remove('safe');
+      document.getElementById('timerDisplay').textContent = '12:00';
+      document.getElementById('radarBadge').textContent = 'SOCAL SECTOR // PACIFIC TRACKING';
+
+      // Reset Stage 1 sliders
+      document.getElementById('freqSlider').value = '1.4';
+      document.getElementById('ampSlider').value = '32';
+      document.getElementById('phaseSlider').value = '20';
+      document.querySelectorAll('.hint-banner').forEach(b => b.classList.remove('visible'));
+
+      // Reset stages
+      document.querySelectorAll('.stage-view').forEach(v => v.classList.remove('active'));
+      document.getElementById('stage1').classList.add('active');
+      initCircuit();
+      initCodebreaker();
+      renderWires();
+      updateLockHUD();
+      startTimer();
+    });
+
+    /* =========================================================
+       INITIALIZATION ON LOAD
+       ========================================================= */
+    window.addEventListener('resize', () => {
+      resizeRadar();
+      resizeScope();
+    });
+
+    window.onload = () => {
+      resizeRadar();
+      resizeScope();
+      initCircuit();
+      initCodebreaker();
+      renderWires();
+      updateLockHUD();
+      drawRadar();
+      drawScope();
+    };
+  </script>
+</body>
+</html>
